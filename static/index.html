@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertix Lead Engine</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div class="brand-name">Convertix<span class="brand-dot">Lead</span> Engine</div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="nav-item active" data-view="dashboard">Dashboard</a>
+      <a href="#" class="nav-item" data-view="leads">Leads</a>
+      <a href="#" class="nav-item" data-view="jobs">Jobs</a>
+      <a href="#" class="nav-item" data-view="batches">Batches</a>
+      <a href="#" class="nav-item" data-view="settings">Settings</a>
+      <a href="#" class="nav-item" data-view="audit">Audit Log</a>
+    </nav>
+    <div class="status-pill" id="healthPill">
+      <span class="dot"></span>
+      <span id="healthText">Initializing…</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="header-right">
+        <button class="btn btn-outline" id="btnRefresh">Refresh</button>
+        <button class="btn btn-primary" id="btnExport">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view active">
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>New Scrape Job</h3>
+          <form id="formScrape" class="stack" onsubmit="return false;">
+            <label>Niche</label>
+            <select id="scrapeNiche" required></select>
+            <label>City</label>
+            <input type="text" id="scrapeCity" placeholder="e.g. Mumbai" required>
+            <label>Keyword (optional)</label>
+            <input type="text" id="scrapeKeyword" placeholder="e.g. restaurant near me">
+            <button type="submit" class="btn btn-primary" id="btnStartScrape">Start Scrape Job</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>System Health</h3>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leads View -->
+    <section id="view-leads" class="view hidden">
+      <div class="toolbar">
+        <div class="filters">
+          <select id="fNiche"><option value="">All Niches</option></select>
+          <input type="text" id="fCity" placeholder="City">
+          <select id="fStatus"><option value="">All Statuses</option></select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnCreateBatch">Create Email Batch</button>
+          <button class="btn btn-outline" id="btnExportLeads">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tblLeads">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chkSelectAll"></th>
+              <th>Business</th>
+              <th>City</th>
+              <th>Rating</th>
+              <th>Website</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tblLeadsBody"></tbody>
+        </table>
+      </div>
+      <div id="leadsPagination"></div>
+    </section>
+
+    <!-- Jobs View -->
+    <section id="view-jobs" class="view hidden">
+      <div class="card">
+        <h3>Scrape Jobs</h3>
+        <table id="tblJobs">
+          <thead><tr><th>Job ID</th><th>Niche</th><th>City</th><th>Status</th><th>Leads</th><th>Created</th></tr></thead>
+          <tbody id="tblJobsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Batches View -->
+    <section id="view-batches" class="view hidden">
+      <div class="card">
+        <h3>Email Batches (Approval Gate)</h3>
+        <table id="tblBatches">
+          <thead><tr><th>Batch ID</th><th>Status</th><th>Leads</th><th>Sent</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody id="tblBatchesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Settings View -->
+    <section id="view-settings" class="view hidden">
+      <div class="card">
+        <h3>SMTP Settings</h3>
+        <form id="formSmtp" class="stack" onsubmit="return false;">
+          <label>SMTP Host</label><input type="text" id="smtpHost" value="smtp.gmail.com">
+          <label>SMTP Port</label><input type="number" id="smtpPort" value="587">
+          <label>SMTP User</label><input type="email" id="smtpUser">
+          <label>SMTP Pass (App Password)</label><input type="password" id="smtpPass">
+          <label>From Address</label><input type="email" id="smtpFrom">
+          <label>Max Daily Emails</label><input type="number" id="maxDaily" value="50">
+          <button type="submit" class="btn btn-primary">Save SMTP Config</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Niche Gating</h3>
+        <div id="nicheToggles"></div>
+      </div>
+    </section>
+
+    <!-- Audit View -->
+    <section id="view-audit" class="view hidden">
+      <div class="card">
+        <h3>Audit Log</h3>
+        <table id="tblAudit">
+          <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Payload</th></tr></thead>
+          <tbody id="tblAuditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Batch Approval Modal -->
+<div id="modalBatch" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeBatchModal()"></div>
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Email Batch Review</h3>
+      <button class="btn btn-ghost" onclick="closeBatchModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="batchInfo">Reviewing <span id="batchCount">0</span> leads · <span id="batchNiche"></span> · <span id="batchCity"></span></p>
+      <table id="tblBatchReview">
+        <thead><tr><th>✓</th><th>Business</th><th>Email</th><th>Subject Preview</th></tr></thead>
+        <tbody id="tblBatchReviewBody"></tbody>
+      </table>
+      <div class="hint">Uncheck leads to remove them from this batch. Sending starts only after you click Approve.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeBatchModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="rejectBatch()">Reject</button>
+      <button class="btn btn-primary" id="btnApproveBatch" onclick="approveBatch()">✅ Approve &amp; Dispatch</button>
+    </div>
+  </div>
+</div>
+
+<!-- SSE Status Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
