@@ -1,4 +1,7 @@
-import ast, pathlib, re
+import ast
+import pathlib
+import re
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKIP = {"node_modules", ".venv", "venv", "__pycache__", ".git", "dist", ".next", "logs"}
 def texts(suffixes):
@@ -18,7 +21,7 @@ def test_python_files_parse():
 def test_referenced_env_vars_documented():
     env_example = ROOT / ".env.example"
     assert env_example.exists(), "missing .env.example"
-    documented = set(re.findall(r"^([A-Z_][A-Z0-9_]*)\s*=", env_example.read_text(), re.M))
+    documented = set(re.findall(r"^([A-Z_][A-Z0-9_]*)\s*=", env_example.read_text(), re.MULTILINE))
     used = set()
     pat = re.compile(r"(?:getenv|environ\.get|environ\[)\s*\(?\s*[\"']([A-Z_][A-Z0-9_]*)[\"']")
     for src in texts({".py"}).values():
